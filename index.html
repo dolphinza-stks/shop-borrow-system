@@ -41,9 +41,9 @@
 
     body {
       font-family: sans-serif;
-      max-width: 980px;
+      max-width: 1020px;
       margin: 24px auto;
-      padding: 0 16px 40px;
+      padding: 0 16px 48px;
       background: var(--bg-page);
       color: var(--text-main);
       transition: background 0.2s ease, color 0.2s ease;
@@ -55,10 +55,11 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 18px;
     }
     h1 { margin: 0; font-size: 24px; }
     h2 { margin: 0 0 12px; font-size: 18px; }
+    h3 { margin: 0 0 10px; font-size: 16px; }
 
     .top-actions {
       display: flex;
@@ -67,7 +68,7 @@
       flex-wrap: wrap;
     }
 
-    .nav-btn, .theme-btn {
+    .nav-btn, .theme-btn, .auth-btn, .register-btn {
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border-color);
@@ -81,6 +82,52 @@
       color: #fff;
       border-color: #1a73e8;
     }
+    .auth-btn.signed-in {
+      background: #7c3aed;
+      color: #fff;
+      border-color: #7c3aed;
+    }
+    .register-btn {
+      border-color: #0f9d58;
+      color: #10b981;
+    }
+
+    /* หน้าแรกสุด: หน้าบังคับ Login ก่อนเข้าใช้งาน */
+    .gate-screen {
+      max-width: 460px;
+      margin: 36px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    }
+    .gate-screen h2 {
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+    .gate-screen p {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .gate-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .gate-buttons button {
+      min-width: 140px;
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .app-shell { display: none; }
+    .app-shell.unlocked { display: block; }
 
     .page { display: none; }
     .page.active { display: block; }
@@ -93,15 +140,19 @@
       font-weight: bold;
     }
 
-    form {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
+    .card-panel {
       background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
       padding: 16px;
-      border-radius: 8px;
       box-shadow: 0 1px 4px rgba(0,0,0,0.12);
       margin-bottom: 20px;
+    }
+
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
     }
 
     input, select, button {
@@ -120,6 +171,14 @@
       cursor: pointer;
     }
     button.primary:hover { background: #1558b0; }
+
+    button.success {
+      background: #0f9d58;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button.success:hover { background: #0b7a43; }
 
     button.return-btn {
       background: #0f9d58;
@@ -143,6 +202,13 @@
     button.borrow-pick-btn:disabled {
       background: #64748b;
       cursor: not-allowed;
+    }
+
+    button.small-btn {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: 6px;
+      cursor: pointer;
     }
 
     table {
@@ -196,9 +262,7 @@
       border-color: #0f9d58;
     }
 
-    .class-section {
-      margin-bottom: 24px;
-    }
+    .class-section { margin-bottom: 24px; }
     .class-title {
       display: flex;
       justify-content: space-between;
@@ -218,7 +282,7 @@
 
     .equip-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
       gap: 12px;
     }
     .equip-card {
@@ -238,81 +302,373 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-top: 4px;
     }
     .stock-text { font-size: 13px; font-weight: bold; }
+
+    .admin-stock-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 12px;
+    }
+    .admin-stock-box input {
+      width: 72px;
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .chart-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 28px;
+      padding: 8px 0;
+    }
+    .donut-wrap {
+      position: relative;
+      width: 190px;
+      height: 190px;
+      flex-shrink: 0;
+    }
+    .donut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+    }
+    .donut-total-num { font-size: 24px; font-weight: bold; line-height: 1.1; }
+    .donut-total-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 220px;
+      max-width: 380px;
+      flex: 1;
+    }
+    .legend-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--bg-pill);
+      font-size: 13px;
+    }
+    .legend-left { display: flex; align-items: center; gap: 8px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .modal-box form { grid-template-columns: 1fr; margin-top: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+    .muted-note { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="header-bar">
     <h1>ระบบยืม-คืนอุปกรณ์การเรียน (มัธยม)</h1>
     <div class="top-actions">
-      <button type="button" class="nav-btn active" id="btnPage1">1. อุปกรณ์ตามคลาสเรียน</button>
-      <button type="button" class="nav-btn" id="btnPage2">2. ยืม-คืนของ</button>
+      <button type="button" class="auth-btn" id="authBtn" style="display: none;">ออกจากระบบ</button>
       <button type="button" class="theme-btn" id="themeToggle">Light Mode</button>
     </div>
   </div>
 
-  <!-- หน้า 1 (หน้าแรก): แสดงอุปกรณ์ที่จะให้ยืม แบ่งตามคลาสเรียนของชั้นมัธยม -->
-  <section id="page1" class="page active">
-    <div class="summary">
-      เลือกคลาส/หมวดวิชาสำหรับชั้นมัธยม (ม.1–ม.6) แล้วกด "เลือกยืม" เพื่อส่งชื่ออุปกรณ์ไปหน้าบันทึกการยืม
+  <!-- หน้าแรกสุด: บังคับ Login ก่อนเข้าใช้งาน -->
+  <div id="authGate" class="gate-screen">
+    <h2>กรุณาเข้าสู่ระบบก่อนเข้าใช้งาน</h2>
+    <p>ระบบยืม-คืนอุปกรณ์การเรียนสำหรับสมาชิกและผู้ดูแลระบบ กรุณาเข้าสู่ระบบหรือสมัครสมาชิกเพื่อดำเนินการต่อ</p>
+    <div class="gate-buttons">
+      <button type="button" class="primary" id="gateLoginBtn">เข้าสู่ระบบ</button>
+      <button type="button" class="success" id="gateRegisterBtn">สมัครสมาชิก</button>
+    </div>
+  </div>
+
+  <!-- ส่วนระบบหลัก: แสดงเมื่อ Login สำเร็จแล้วเท่านั้น -->
+  <div id="appShell" class="app-shell">
+    <div class="top-actions" style="margin-bottom: 16px;">
+      <button type="button" class="nav-btn active" id="btnPage1">1. อุปกรณ์ตามคลาสเรียน</button>
+      <button type="button" class="nav-btn" id="btnPage2">2. ยืม-คืนของ</button>
     </div>
 
-    <div class="filter-bar" id="classFilterBar"></div>
-    <div id="equipmentContainer"></div>
-  </section>
+    <section id="page1" class="page active">
+      <div class="summary" id="equipSummary">
+        เลือกคลาส/หมวดวิชาสำหรับชั้นมัธยม (ม.1–ม.6) แล้วกด "เลือกยืม" เพื่อส่งชื่ออุปกรณ์ไปหน้าบันทึกการยืม
+      </div>
 
-  <!-- หน้า 2: ยืม-คืนของ -->
-  <section id="page2" class="page">
-    <div class="summary" id="summaryText">กำลังโหลดข้อมูล...</div>
+      <div id="adminAddPanel" class="card-panel">
+        <h3>จัดการอุปกรณ์การเรียน</h3>
+        <form id="addEquipForm">
+          <select id="newEquipClass" required>
+            <option value="คลาสคณิตศาสตร์ & คำนวณ">คลาสคณิตศาสตร์ & คำนวณ</option>
+            <option value="คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)">คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)</option>
+            <option value="คลาสศิลปะ ดนตรี & กีฬา">คลาสศิลปะ ดนตรี & กีฬา</option>
+            <option value="คลาสภาษา & สังคมศึกษา">คลาสภาษา & สังคมศึกษา</option>
+            <option value="อุปกรณ์ดิจิทัล & สื่อการสอนกลาง">อุปกรณ์ดิจิทัล & สื่อการสอนกลาง</option>
+          </select>
+          <select id="newEquipLevel">
+            <option value="ม.1–ม.6">ม.1–ม.6</option>
+            <option value="ม.1–ม.3">ม.1–ม.3</option>
+            <option value="ม.4–ม.6">ม.4–ม.6</option>
+          </select>
+          <input type="text" id="newEquipName" placeholder="ชื่ออุปกรณ์ใหม่" required />
+          <input type="number" id="newEquipTotal" min="1" value="10" placeholder="จำนวนทั้งหมด" required />
+          <input type="text" id="newEquipNote" placeholder="คำอธิบาย / หมายเหตุ" />
+          <button type="submit" class="success">+ เพิ่มอุปกรณ์</button>
+        </form>
+        <div class="muted-note">สามารถแก้ไขตัวเลขจำนวนทั้งหมดบนการ์ดอุปกรณ์แต่ละชิ้นและกด "บันทึกจำนวน" ได้ทันที</div>
+      </div>
 
-    <form id="borrowForm">
-      <input type="text" id="itemName" placeholder="ชื่ออุปกรณ์ (หรือเลือกจากหน้า 1)" required />
-      <input type="text" id="customerName" placeholder="ชื่อผู้ยืม / ห้องเรียน (เช่น ม.4/2)" required />
-      <input type="tel" id="phone" placeholder="เบอร์โทรศัพท์" required />
-      <input type="date" id="dueDate" required />
-      <button type="submit" class="primary">บันทึกรายการยืม</button>
-    </form>
+      <div class="filter-bar" id="classFilterBar"></div>
+      <div id="equipmentContainer"></div>
+    </section>
 
-    <table>
-      <thead>
-        <tr>
-          <th>อุปกรณ์</th>
-          <th>ผู้ยืม / ห้อง</th>
-          <th>เบอร์โทร</th>
-          <th>กำหนดคืน</th>
-          <th>สถานะ</th>
-          <th>จัดการ</th>
-        </tr>
-      </thead>
-      <tbody id="logBody"></tbody>
-    </table>
-  </section>
+    <section id="page2" class="page">
+      <div class="summary" id="summaryText">กำลังโหลดข้อมูล...</div>
 
-  <script>
-    // --- จัดการ Dark Mode (เริ่มหน้าแรกเป็น Dark Mode) ---
+      <div class="card-panel">
+        <h3>กราฟวงกลมแสดงการใช้งานในแต่ละวัน</h3>
+        <div id="dailyChartContainer" class="chart-layout">
+          <div class="muted-note">กำลังคำนวณสถิติการใช้งานรายวัน...</div>
+        </div>
+      </div>
+
+      <div class="card-panel">
+        <form id="borrowForm">
+          <input type="text" id="itemName" placeholder="ชื่ออุปกรณ์ (หรือเลือกจากหน้า 1)" required />
+          <input type="text" id="customerName" placeholder="ชื่อผู้ยืม / ห้องเรียน (เช่น ม.4/2)" required />
+          <input type="tel" id="phone" placeholder="เบอร์โทรศัพท์" required />
+          <input type="date" id="dueDate" required />
+          <button type="submit" class="primary">บันทึกรายการยืม</button>
+        </form>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>อุปกรณ์</th>
+            <th>ผู้ยืม / ห้อง</th>
+            <th>เบอร์โทร</th>
+            <th>กำหนดคืน</th>
+            <th>สถานะ</th>
+            <th>จัดการ</th>
+          </tr>
+        </thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- หน้าต่างสมัครสมาชิก -->
+  <div id="registerModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>สมัครสมาชิกใหม่</h3>
+      <div class="muted-note">กรอกอีเมลและรหัสผ่าน (อย่างน้อย 6 ตัวอักษร) เพื่อสร้างบัญชีใช้งาน</div>
+      <form id="registerForm">
+        <input type="email" id="regEmail" placeholder="อีเมลสำหรับสมัครสมาชิก" required />
+        <input type="password" id="regPassword" minlength="6" placeholder="รหัสผ่าน (อย่างน้อย 6 ตัวอักษร)" required />
+        <div class="modal-actions">
+          <button type="button" id="cancelRegisterBtn">ยกเลิก</button>
+          <button type="submit" class="success">ยืนยันสมัครสมาชิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- หน้าต่างเข้าสู่ระบบ -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>เข้าสู่ระบบ</h3>
+      <div class="muted-note">กรอกอีเมลและรหัสผ่านเพื่อเข้าใช้งานระบบ</div>
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="อีเมล" required />
+        <input type="password" id="loginPassword" placeholder="รหัสผ่าน" required />
+        <div class="modal-actions">
+          <button type="button" id="cancelLoginBtn">ยกเลิก</button>
+          <button type="submit" class="primary">เข้าสู่ระบบ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // เปลี่ยนค่า 2 บรรทัดนี้เป็นของโปรเจกต์ Supabase คุณ
+    const SUPABASE_URL = "https://gmhsmbesbexkawmqsmez.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_rWZqGkTpQ_n2Jwypi5Bg8w_WEy7M730";
+
+    const DEFAULT_EQUIPMENT = [
+      { class_name: "คลาสคณิตศาสตร์ & คำนวณ", level: "ม.1–ม.6", name: "เครื่องคิดเลขวิทยาศาสตร์", total: 15, note: "เหมาะกับ ม.ปลาย / คำนวณ" },
+      { class_name: "คลาสคณิตศาสตร์ & คำนวณ", level: "ม.1–ม.6", name: "ชุดเรขาคณิต (ไม้ฉาก/โปรแทรกเตอร์/วงเวียน)", total: 20, note: "เหมาะกับ ม.ต้น–ม.ปลาย" },
+      { class_name: "คลาสคณิตศาสตร์ & คำนวณ", level: "ม.1–ม.6", name: "บอร์ดทดลองไมโครคอนโทรลเลอร์ + สายไฟ", total: 10, note: "คลาสวิทย์คำนวณ / โครงงาน" },
+      { class_name: "คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)", level: "ม.1–ม.6", name: "แว่นตานิรภัย (Safety Goggles)", total: 25, note: "บังคับใช้ในแล็บเคมี/ฟิสิกส์" },
+      { class_name: "คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)", level: "ม.1–ม.6", name: "เสื้อกาวน์ห้องปฏิบัติการ", total: 15, note: "ไซซ์ S / M / L" },
+      { class_name: "คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)", level: "ม.1–ม.6", name: "กล้องจุลทรรศน์แบบใช้แสง", total: 8, note: "คลาสชีววิทยา" },
+      { class_name: "คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)", level: "ม.1–ม.6", name: "มัลติมิเตอร์ดิจิทัล", total: 12, note: "คลาสฟิสิกส์ / วงจรไฟฟ้า" },
+      { class_name: "คลาสศิลปะ ดนตรี & กีฬา", level: "ม.1–ม.6", name: "ชุดสีน้ำ + พู่กัน + จานสี", total: 18, note: "คลาสศิลปะ" },
+      { class_name: "คลาสศิลปะ ดนตรี & กีฬา", level: "ม.1–ม.6", name: "กีตาร์โปร่ง / คีย์บอร์ดพกพา", total: 6, note: "คลาสดนตรี / กิจกรรม" },
+      { class_name: "คลาสศิลปะ ดนตรี & กีฬา", level: "ม.1–ม.6", name: "ลูกบาสเกตบอล / ลูกวอลเลย์บอล / แบดมินตัน", total: 20, note: "คลาสพละ / กีฬา" },
+      { class_name: "คลาสภาษา & สังคมศึกษา", level: "ม.1–ม.6", name: "พจนานุกรมอังกฤษ–ไทย / จีน–ไทย", total: 15, note: "คลาสภาษาต่างประเทศ" },
+      { class_name: "คลาสภาษา & สังคมศึกษา", level: "ม.1–ม.6", name: "ลูกโลกจำลอง & แผนที่ภูมิศาสตร์", total: 6, note: "คลาสสังคมศึกษา" },
+      { class_name: "คลาสภาษา & สังคมศึกษา", level: "ม.1–ม.6", name: "ไมโครโฟนไร้สายสำหรับนำเสนอหน้าชั้น", total: 4, note: "ใช้ร่วมกันทุกคลาส" },
+      { class_name: "อุปกรณ์ดิจิทัล & สื่อการสอนกลาง", level: "ม.1–ม.6", name: "แท็บเล็ตสำหรับค้นคว้าข้อมูล", total: 12, note: "ยืมใช้ในคาบเรียน / ห้องสมุด" },
+      { class_name: "อุปกรณ์ดิจิทัล & สื่อการสอนกลาง", level: "ม.1–ม.6", name: "สายต่อ HDMI / ตัวแปลง USB-C to HDMI", total: 10, note: "ต่อจอโปรเจกเตอร์นำเสนองาน" },
+      { class_name: "อุปกรณ์ดิจิทัล & สื่อการสอนกลาง", level: "ม.1–ม.6", name: "พาวเวอร์แบงก์ความจุสูง", total: 8, note: "สำรองไฟระหว่างคาบ" }
+    ];
+
+    const CHART_COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#a855f7", "#ec4899", "#06b6d4", "#f97316"];
     const THEME_KEY = "shop_borrow_theme";
+
     const themeToggle = document.getElementById("themeToggle");
+    const authGate = document.getElementById("authGate");
+    const appShell = document.getElementById("appShell");
+    const gateLoginBtn = document.getElementById("gateLoginBtn");
+    const gateRegisterBtn = document.getElementById("gateRegisterBtn");
+    const page1 = document.getElementById("page1");
+    const page2 = document.getElementById("page2");
+    const btnPage1 = document.getElementById("btnPage1");
+    const btnPage2 = document.getElementById("btnPage2");
+    const filterBar = document.getElementById("classFilterBar");
+    const equipContainer = document.getElementById("equipmentContainer");
+    const dailyChartContainer = document.getElementById("dailyChartContainer");
+    const form = document.getElementById("borrowForm");
+    const logBody = document.getElementById("logBody");
+    const summaryText = document.getElementById("summaryText");
+    const authBtn = document.getElementById("authBtn");
+    const loginModal = document.getElementById("loginModal");
+    const loginForm = document.getElementById("loginForm");
+    const cancelLoginBtn = document.getElementById("cancelLoginBtn");
+    const registerModal = document.getElementById("registerModal");
+    const registerForm = document.getElementById("registerForm");
+    const cancelRegisterBtn = document.getElementById("cancelRegisterBtn");
+    const addEquipForm = document.getElementById("addEquipForm");
+
+    let equipmentList = [...DEFAULT_EQUIPMENT];
+    let selectedClassFilter = "ALL";
+    let logs = [];
+    let isLoggedIn = false;
+    let supabase = null;
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function getUsageDateKey(item) {
+      if (item && item.created_at) {
+        const d = new Date(item.created_at);
+        if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+      }
+      return (item && item.due_date) || "ไม่ระบุวันที่";
+    }
+
+    function renderDailyChart(rows) {
+      if (!dailyChartContainer) return;
+      const list = Array.isArray(rows) ? rows : [];
+      if (list.length === 0) {
+        dailyChartContainer.innerHTML = `<div class="muted-note">ยังไม่มีข้อมูลการใช้งานในแต่ละวัน</div>`;
+        return;
+      }
+
+      const countsByDate = new Map();
+      list.forEach((row) => {
+        const key = getUsageDateKey(row);
+        countsByDate.set(key, (countsByDate.get(key) || 0) + 1);
+      });
+
+      const entries = Array.from(countsByDate.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+      const totalUsage = list.length;
+      const size = 190;
+      const strokeWidth = 28;
+      const radius = (size - strokeWidth) / 2;
+      const center = size / 2;
+      const circumference = 2 * Math.PI * radius;
+
+      let accumulatedOffset = 0;
+      const circlesHtml = entries
+        .map(([, count], idx) => {
+          const color = CHART_COLORS[idx % CHART_COLORS.length];
+          const dashLength = (count / totalUsage) * circumference;
+          const dashArray = `${dashLength} ${circumference}`;
+          const dashOffset = -accumulatedOffset;
+          accumulatedOffset += dashLength;
+          return `
+            <circle cx="${center}" cy="${center}" r="${radius}" fill="transparent"
+              stroke="${color}" stroke-width="${strokeWidth}"
+              stroke-dasharray="${dashArray}" stroke-dashoffset="${dashOffset}"
+              transform="rotate(-90 ${center} ${center})" />
+          `;
+        })
+        .join("");
+
+      const legendHtml = entries
+        .map(([dateLabel, count], idx) => {
+          const color = CHART_COLORS[idx % CHART_COLORS.length];
+          const percent = ((count / totalUsage) * 100).toFixed(1);
+          return `
+            <div class="legend-item">
+              <div class="legend-left">
+                <span class="legend-dot" style="background:${color};"></span>
+                <span>${escapeHtml(dateLabel)}</span>
+              </div>
+              <strong>${count} ครั้ง (${percent}%)</strong>
+            </div>
+          `;
+        })
+        .join("");
+
+      dailyChartContainer.innerHTML = `
+        <div class="donut-wrap">
+          <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+            <circle cx="${center}" cy="${center}" r="${radius}" fill="transparent"
+              stroke="var(--border-color)" stroke-width="${strokeWidth}" opacity="0.35" />
+            ${circlesHtml}
+          </svg>
+          <div class="donut-center">
+            <div class="donut-total-num">${totalUsage}</div>
+            <div class="donut-total-label">ครั้งทั้งหมด</div>
+          </div>
+        </div>
+        <div class="legend-list">${legendHtml}</div>
+      `;
+    }
 
     function applyTheme(isDark) {
       document.body.classList.toggle("dark", isDark);
       themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
       localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+      renderDailyChart(logs);
     }
-
-    const savedTheme = localStorage.getItem(THEME_KEY);
-    applyTheme(savedTheme ? savedTheme === "dark" : true);
-
-    themeToggle.addEventListener("click", () => {
-      applyTheme(!document.body.classList.contains("dark"));
-    });
-
-    // --- จัดการสลับหน้า 1 และหน้า 2 ---
-    const page1 = document.getElementById("page1");
-    const page2 = document.getElementById("page2");
-    const btnPage1 = document.getElementById("btnPage1");
-    const btnPage2 = document.getElementById("btnPage2");
 
     function switchPage(pageNumber) {
       const isP1 = pageNumber === 1;
@@ -322,75 +678,29 @@
       btnPage2.classList.toggle("active", !isP1);
     }
 
-    btnPage1.addEventListener("click", () => switchPage(1));
-    btnPage2.addEventListener("click", () => switchPage(2));
-
-    // --- ข้อมูลอุปกรณ์การเรียนแบ่งตามคลาส/หมวดวิชาของชั้นมัธยม ---
-    const EQUIPMENT_BY_CLASS = [
-      {
-        className: "คลาสคณิตศาสตร์ & คำนวณ",
-        level: "ม.1–ม.6",
-        items: [
-          { name: "เครื่องคิดเลขวิทยาศาสตร์", total: 15, note: "เหมาะกับ ม.ปลาย / คำนวณ" },
-          { name: "ชุดเรขาคณิต (ไม้ฉาก/โปรแทรกเตอร์/วงเวียน)", total: 20, note: "เหมาะกับ ม.ต้น–ม.ปลาย" },
-          { name: "บอร์ดทดลองไมโครคอนโทรลเลอร์ + สายไฟ", total: 10, note: "คลาสวิทย์คำนวณ / โครงงาน" }
-        ]
-      },
-      {
-        className: "คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)",
-        level: "ม.1–ม.6",
-        items: [
-          { name: "แว่นตานิรภัย (Safety Goggles)", total: 25, note: "บังคับใช้ในแล็บเคมี/ฟิสิกส์" },
-          { name: "เสื้อกาวน์ห้องปฏิบัติการ", total: 15, note: "ไซซ์ S / M / L" },
-          { name: "กล้องจุลทรรศน์แบบใช้แสง", total: 8, note: "คลาสชีววิทยา" },
-          { name: "มัลติมิเตอร์ดิจิทัล", total: 12, note: "คลาสฟิสิกส์ / วงจรไฟฟ้า" }
-        ]
-      },
-      {
-        className: "คลาสศิลปะ ดนตรี & กีฬา",
-        level: "ม.1–ม.6",
-        items: [
-          { name: "ชุดสีน้ำ + พู่กัน + จานสี", total: 18, note: "คลาสศิลปะ" },
-          { name: "กีตาร์โปร่ง / คีย์บอร์ดพกพา", total: 6, note: "คลาสดนตรี / กิจกรรม" },
-          { name: "ลูกบาสเกตบอล / ลูกวอลเลย์บอล / แบดมินตัน", total: 20, note: "คลาสพละ / กีฬา" }
-        ]
-      },
-      {
-        className: "คลาสภาษา & สังคมศึกษา",
-        level: "ม.1–ม.6",
-        items: [
-          { name: "พจนานุกรมอังกฤษ–ไทย / จีน–ไทย", total: 15, note: "คลาสภาษาต่างประเทศ" },
-          { name: "ลูกโลกจำลอง & แผนที่ภูมิศาสตร์", total: 6, note: "คลาสสังคมศึกษา" },
-          { name: "ไมโครโฟนไร้สายสำหรับนำเสนอหน้าชั้น", total: 4, note: "ใช้ร่วมกันทุกคลาส" }
-        ]
-      },
-      {
-        className: "อุปกรณ์ดิจิทัล & สื่อการสอนกลาง",
-        level: "ม.1–ม.6",
-        items: [
-          { name: "แท็บเล็ตสำหรับค้นคว้าข้อมูล", total: 12, note: "ยืมใช้ในคาบเรียน / ห้องสมุด" },
-          { name: "สายต่อ HDMI / ตัวแปลง USB-C to HDMI", total: 10, note: "ต่อจอโปรเจกเตอร์นำเสนองาน" },
-          { name: "พาวเวอร์แบงก์ความจุสูง", total: 8, note: "สำรองไฟระหว่างคาบ" }
-        ]
-      }
-    ];
-
-    let selectedClassFilter = "ALL";
-    let currentLogsCache = [];
-
-    const filterBar = document.getElementById("classFilterBar");
-    const equipContainer = document.getElementById("equipmentContainer");
-
     function getBorrowedCountByItemName(itemName) {
-      return currentLogsCache.filter(
-        (row) => row.status === "borrowed" && row.item_name === itemName
-      ).length;
+      return logs.filter((row) => row.status === "borrowed" && row.item_name === itemName).length;
+    }
+
+    function getGroupedClasses() {
+      const map = new Map();
+      equipmentList.forEach((item) => {
+        if (!map.has(item.class_name)) {
+          map.set(item.class_name, {
+            className: item.class_name,
+            level: item.level || "ม.1–ม.6",
+            items: []
+          });
+        }
+        map.get(item.class_name).items.push(item);
+      });
+      return Array.from(map.values());
     }
 
     function renderFilterBar() {
-      const options = ["ALL", ...EQUIPMENT_BY_CLASS.map((c) => c.className)];
+      const groups = getGroupedClasses();
+      const options = ["ALL", ...groups.map((c) => c.className)];
       filterBar.innerHTML = "";
-
       options.forEach((cls) => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -407,40 +717,37 @@
 
     function renderEquipment() {
       equipContainer.innerHTML = "";
-
+      const groups = getGroupedClasses();
       const classesToShow =
-        selectedClassFilter === "ALL"
-          ? EQUIPMENT_BY_CLASS
-          : EQUIPMENT_BY_CLASS.filter((c) => c.className === selectedClassFilter);
+        selectedClassFilter === "ALL" ? groups : groups.filter((c) => c.className === selectedClassFilter);
 
       classesToShow.forEach((group) => {
         const section = document.createElement("div");
         section.className = "class-section";
-
-        const titleDiv = document.createElement("div");
-        titleDiv.className = "class-title";
-        titleDiv.innerHTML = `
-          <h2>${group.className}</h2>
-          <span class="class-level-tag">ระดับชั้น ${group.level}</span>
+        section.innerHTML = `
+          <div class="class-title">
+            <h2>${escapeHtml(group.className)}</h2>
+            <span class="class-level-tag">ระดับชั้น ${escapeHtml(group.level)}</span>
+          </div>
         `;
-        section.appendChild(titleDiv);
 
         const grid = document.createElement("div");
         grid.className = "equip-grid";
 
         group.items.forEach((item) => {
           const borrowedQty = getBorrowedCountByItemName(item.name);
-          const availableQty = Math.max(0, item.total - borrowedQty);
+          const totalQty = Number(item.total) || 0;
+          const availableQty = Math.max(0, totalQty - borrowedQty);
 
           const card = document.createElement("div");
           card.className = "equip-card";
           card.innerHTML = `
             <div>
-              <div class="equip-name">${item.name}</div>
-              <div class="equip-meta">${item.note}</div>
+              <div class="equip-name">${escapeHtml(item.name)}</div>
+              <div class="equip-meta">${escapeHtml(item.note || "")}</div>
             </div>
             <div class="equip-footer">
-              <span class="stock-text">ว่าง ${availableQty} / ${item.total} ชิ้น</span>
+              <span class="stock-text">ว่าง ${availableQty} / ${totalQty} ชิ้น</span>
             </div>
           `;
 
@@ -454,8 +761,34 @@
             switchPage(2);
             document.getElementById("customerName").focus();
           });
-
           card.querySelector(".equip-footer").appendChild(pickBtn);
+
+          if (isLoggedIn && item.id) {
+            const adminBox = document.createElement("div");
+            adminBox.className = "admin-stock-box";
+            adminBox.innerHTML = `<span>จำนวนรวม:</span><input type="number" min="0" value="${totalQty}" />`;
+            const saveStockBtn = document.createElement("button");
+            saveStockBtn.type = "button";
+            saveStockBtn.className = "small-btn success";
+            saveStockBtn.textContent = "บันทึกจำนวน";
+            saveStockBtn.addEventListener("click", async () => {
+              if (!supabase) return;
+              const newTotal = parseInt(adminBox.querySelector("input").value, 10);
+              if (Number.isNaN(newTotal) || newTotal < 0) {
+                alert("กรุณากรอกจำนวนตั้งแต่ 0 ขึ้นไป");
+                return;
+              }
+              const { error } = await supabase.from("equipment_items").update({ total: newTotal }).eq("id", item.id);
+              if (error) {
+                alert("อัปเดตจำนวนไม่สำเร็จ: " + error.message);
+                return;
+              }
+              await fetchEquipment();
+            });
+            adminBox.appendChild(saveStockBtn);
+            card.appendChild(adminBox);
+          }
+
           grid.appendChild(card);
         });
 
@@ -464,35 +797,35 @@
       });
     }
 
-    renderFilterBar();
-    renderEquipment();
-  </script>
-
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    // เปลี่ยนค่า 2 บรรทัดนี้เป็นของโปรเจกต์ Supabase คุณ
-    const SUPABASE_URL = "ap-southeast-2";
-    const SUPABASE_KEY = "gmhsmbesbexkawmqsmez";
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const form = document.getElementById("borrowForm");
-    const logBody = document.getElementById("logBody");
-    const summaryText = document.getElementById("summaryText");
-
-    let logs = [];
-
-    function escapeHtml(text) {
-      const div = document.createElement("div");
-      div.textContent = text ?? "";
-      return div.innerHTML;
+    function updateSessionUI(session) {
+      isLoggedIn = Boolean(session && session.user);
+      if (isLoggedIn) {
+        authGate.style.display = "none";
+        appShell.classList.add("unlocked");
+        authBtn.style.display = "inline-block";
+        authBtn.textContent = `${session.user.email} · ออกจากระบบ`;
+        authBtn.classList.add("signed-in");
+      } else {
+        authGate.style.display = "block";
+        appShell.classList.remove("unlocked");
+        authBtn.style.display = "none";
+        authBtn.classList.remove("signed-in");
+      }
+      renderEquipment();
     }
 
-    function render() {
-      currentLogsCache = logs;
+    async function fetchEquipment() {
+      if (!supabase) return;
+      const { data, error } = await supabase.from("equipment_items").select("*").order("id", { ascending: true });
+      if (!error && Array.isArray(data) && data.length > 0) equipmentList = data;
+      renderFilterBar();
+      renderEquipment();
+    }
+
+    function renderLogs() {
+      renderDailyChart(logs);
       const activeCount = logs.filter((item) => item.status === "borrowed").length;
       summaryText.textContent = `กำลังยืมอยู่: ${activeCount} รายการ (ทั้งหมด ${logs.length} รายการ)`;
-
       logBody.innerHTML = "";
 
       if (logs.length === 0) {
@@ -504,34 +837,34 @@
       logs.forEach((item) => {
         const tr = document.createElement("tr");
         const isBorrowed = item.status === "borrowed";
-
         tr.innerHTML = `
           <td>${escapeHtml(item.item_name)}</td>
           <td>${escapeHtml(item.customer_name)}</td>
           <td>${escapeHtml(item.phone)}</td>
           <td>${escapeHtml(item.due_date)}</td>
-          <td>
-            <span class="${isBorrowed ? "badge-borrowed" : "badge-returned"}">
-              ${isBorrowed ? "กำลังยืม" : "คืนแล้ว"}
-            </span>
-          </td>
+          <td><span class="${isBorrowed ? "badge-borrowed" : "badge-returned"}">${isBorrowed ? "กำลังยืม" : "คืนแล้ว"}</span></td>
           <td></td>
         `;
-
         const actionCell = tr.lastElementChild;
         if (isBorrowed) {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "return-btn";
           btn.textContent = "รับคืน";
-          btn.addEventListener("click", () => markReturned(item.id));
+          btn.addEventListener("click", async () => {
+            if (!supabase) return;
+            const today = new Date().toISOString().slice(0, 10);
+            const { error } = await supabase.from("borrow_logs").update({ status: "returned", returned_at: today }).eq("id", item.id);
+            if (error) {
+              alert("อัปเดตสถานะไม่สำเร็จ: " + error.message);
+              return;
+            }
+            await fetchLogs();
+          });
           actionCell.appendChild(btn);
         } else {
-          actionCell.textContent = item.returned_at
-            ? `คืนแล้ว (${item.returned_at})`
-            : "เรียบร้อย";
+          actionCell.textContent = item.returned_at ? `คืนแล้ว (${item.returned_at})` : "เรียบร้อย";
         }
-
         logBody.appendChild(tr);
       });
 
@@ -539,46 +872,117 @@
     }
 
     async function fetchLogs() {
-      const { data, error } = await supabase
-        .from("borrow_logs")
-        .select("*")
-        .order("id", { ascending: false });
-
+      if (!supabase) return;
+      const { data, error } = await supabase.from("borrow_logs").select("*").order("id", { ascending: false });
       if (error) {
-        console.error("โหลดข้อมูลไม่สำเร็จ:", error.message);
         summaryText.textContent = `โหลดข้อมูลไม่สำเร็จ: ${error.message}`;
+        renderDailyChart([]);
         renderEquipment();
         return;
       }
-
       logs = data || [];
-      render();
+      renderLogs();
     }
 
-    async function markReturned(id) {
-      const today = new Date().toISOString().slice(0, 10);
-      const { error } = await supabase
-        .from("borrow_logs")
-        .update({
-          status: "returned",
-          returned_at: today
-        })
-        .eq("id", id);
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    applyTheme(savedTheme ? savedTheme === "dark" : true);
 
-      if (error) {
-        alert("อัปเดตสถานะไม่สำเร็จ: " + error.message);
+    themeToggle.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+    btnPage1.addEventListener("click", () => switchPage(1));
+    btnPage2.addEventListener("click", () => switchPage(2));
+
+    gateLoginBtn.addEventListener("click", () => {
+      loginModal.classList.add("open");
+      document.getElementById("loginEmail").focus();
+    });
+
+    gateRegisterBtn.addEventListener("click", () => {
+      registerModal.classList.add("open");
+      document.getElementById("regEmail").focus();
+    });
+
+    cancelRegisterBtn.addEventListener("click", () => {
+      registerModal.classList.remove("open");
+      registerForm.reset();
+    });
+
+    registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) {
+        alert("ยังไม่ได้ตั้งค่า SUPABASE_URL และ SUPABASE_KEY ให้ถูกต้อง");
         return;
       }
+      const email = document.getElementById("regEmail").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) {
+        alert("สมัครสมาชิกไม่สำเร็จ: " + error.message);
+        return;
+      }
+      registerModal.classList.remove("open");
+      registerForm.reset();
+      alert(data.session ? "สมัครสมาชิกและเข้าสู่ระบบเรียบร้อยแล้ว" : "สมัครสมาชิกสำเร็จ กรุณาตรวจสอบอีเมลเพื่อยืนยันบัญชี");
+    });
 
-      await fetchLogs();
-    }
+    authBtn.addEventListener("click", async () => {
+      if (isLoggedIn && supabase) {
+        await supabase.auth.signOut();
+      }
+    });
+
+    cancelLoginBtn.addEventListener("click", () => {
+      loginModal.classList.remove("open");
+      loginForm.reset();
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) {
+        alert("ยังไม่ได้ตั้งค่า SUPABASE_URL และ SUPABASE_KEY ให้ถูกต้อง");
+        return;
+      }
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        alert("เข้าสู่ระบบไม่สำเร็จ: " + error.message);
+        return;
+      }
+      loginModal.classList.remove("open");
+      loginForm.reset();
+    });
+
+    addEquipForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase || !isLoggedIn) {
+        alert("กรุณาเข้าสู่ระบบก่อนเพิ่มอุปกรณ์");
+        return;
+      }
+      const payload = {
+        class_name: document.getElementById("newEquipClass").value,
+        level: document.getElementById("newEquipLevel").value,
+        name: document.getElementById("newEquipName").value.trim(),
+        total: parseInt(document.getElementById("newEquipTotal").value, 10) || 1,
+        note: document.getElementById("newEquipNote").value.trim()
+      };
+      const { error } = await supabase.from("equipment_items").insert([payload]);
+      if (error) {
+        alert("เพิ่มอุปกรณ์ไม่สำเร็จ: " + error.message);
+        return;
+      }
+      addEquipForm.reset();
+      document.getElementById("newEquipTotal").value = "10";
+      await fetchEquipment();
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-
+      if (!supabase) {
+        alert("ยังไม่ได้ตั้งค่า SUPABASE_URL และ SUPABASE_KEY ให้ถูกต้อง");
+        return;
+      }
       const submitBtn = form.querySelector("button[type='submit']");
       submitBtn.disabled = true;
-
       const payload = {
         item_name: document.getElementById("itemName").value.trim(),
         customer_name: document.getElementById("customerName").value.trim(),
@@ -586,21 +990,30 @@
         due_date: document.getElementById("dueDate").value,
         status: "borrowed"
       };
-
       const { error } = await supabase.from("borrow_logs").insert([payload]);
-
       submitBtn.disabled = false;
-
       if (error) {
         alert("บันทึกไม่สำเร็จ: " + error.message);
         return;
       }
-
       form.reset();
       await fetchLogs();
     });
 
-    fetchLogs();
+    renderFilterBar();
+    renderEquipment();
+    renderDailyChart([]);
+
+    try {
+      supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { data: { session } } = await supabase.auth.getSession();
+      updateSessionUI(session);
+      supabase.auth.onAuthStateChange((_event, nextSession) => updateSessionUI(nextSession));
+      await fetchEquipment();
+      await fetchLogs();
+    } catch (err) {
+      summaryText.textContent = "ตั้งค่า Supabase ไม่ถูกต้อง: " + err.message;
+    }
   </script>
 </body>
 </html>
