@@ -3,40 +3,116 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบยืม-คืนของร้านค้า</title>
+  <title>ระบบยืม-คืนอุปกรณ์การเรียน (มัธยม)</title>
   <style>
+    :root {
+      --bg-page: #f5f7fa;
+      --bg-card: #ffffff;
+      --bg-summary: #e8f0fe;
+      --bg-table-head: #fafafa;
+      --bg-pill: #f1f5f9;
+      --text-main: #222222;
+      --text-muted: #555555;
+      --border-color: #dddddd;
+      --row-border: #eeeeee;
+      --badge-borrowed-bg: #fef3c7;
+      --badge-borrowed-text: #92400e;
+      --badge-returned-bg: #dcfce7;
+      --badge-returned-text: #166534;
+    }
+
+    body.dark {
+      --bg-page: #0f172a;
+      --bg-card: #1e293b;
+      --bg-summary: #172554;
+      --bg-table-head: #162032;
+      --bg-pill: #0f172a;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-color: #334155;
+      --row-border: #293548;
+      --badge-borrowed-bg: #451a03;
+      --badge-borrowed-text: #fde68a;
+      --badge-returned-bg: #052e16;
+      --badge-returned-text: #86efac;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
       font-family: sans-serif;
-      max-width: 900px;
-      margin: 30px auto;
-      padding: 0 16px;
-      background: #f5f7fa;
-      color: #222;
+      max-width: 980px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+      background: var(--bg-page);
+      color: var(--text-main);
+      transition: background 0.2s ease, color 0.2s ease;
     }
-    h1 { margin-bottom: 8px; }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 { margin: 0; font-size: 24px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn, .theme-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: #1a73e8;
+      color: #fff;
+      border-color: #1a73e8;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
     .summary {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       padding: 12px 16px;
-      background: #e8f0fe;
+      background: var(--bg-summary);
       border-radius: 8px;
       font-weight: bold;
     }
+
     form {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 10px;
-      background: #fff;
+      background: var(--bg-card);
       padding: 16px;
       border-radius: 8px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
       margin-bottom: 20px;
     }
-    input, button {
+
+    input, select, button {
       padding: 10px;
       border-radius: 6px;
-      border: 1px solid #ccc;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
       font-size: 14px;
     }
+
     button.primary {
       background: #1a73e8;
       color: #fff;
@@ -44,6 +120,7 @@
       cursor: pointer;
     }
     button.primary:hover { background: #1558b0; }
+
     button.return-btn {
       background: #0f9d58;
       color: #fff;
@@ -53,68 +130,350 @@
       cursor: pointer;
     }
     button.return-btn:hover { background: #0b7a43; }
+
+    button.borrow-pick-btn {
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 12px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button.borrow-pick-btn:disabled {
+      background: #64748b;
+      cursor: not-allowed;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      background: #fff;
+      background: var(--bg-card);
       border-radius: 8px;
       overflow: hidden;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
     }
     th, td {
       padding: 12px;
-      border-bottom: 1px solid #eee;
+      border-bottom: 1px solid var(--row-border);
       text-align: left;
     }
-    th { background: #fafafa; }
+    th { background: var(--bg-table-head); }
+
     .badge-borrowed {
-      background: #fef3c7;
-      color: #92400e;
+      background: var(--badge-borrowed-bg);
+      color: var(--badge-borrowed-text);
       padding: 4px 8px;
       border-radius: 999px;
       font-size: 12px;
     }
     .badge-returned {
-      background: #dcfce7;
-      color: #166534;
+      background: var(--badge-returned-bg);
+      color: var(--badge-returned-text);
       padding: 4px 8px;
       border-radius: 999px;
       font-size: 12px;
     }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .class-chip {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .class-chip.active {
+      background: #0f9d58;
+      color: #fff;
+      border-color: #0f9d58;
+    }
+
+    .class-section {
+      margin-bottom: 24px;
+    }
+    .class-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .class-level-tag {
+      background: var(--bg-pill);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .equip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .equip-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .equip-name { font-weight: bold; font-size: 15px; margin-bottom: 4px; }
+    .equip-meta { font-size: 13px; color: var(--text-muted); }
+    .equip-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+    .stock-text { font-size: 13px; font-weight: bold; }
   </style>
 </head>
 <body>
-  <h1>ระบบยืม-คืนของร้านค้า</h1>
-  <div class="summary" id="summaryText">กำลังโหลดข้อมูล...</div>
+  <div class="header-bar">
+    <h1>ระบบยืม-คืนอุปกรณ์การเรียน (มัธยม)</h1>
+    <div class="top-actions">
+      <button type="button" class="nav-btn active" id="btnPage1">1. อุปกรณ์ตามคลาสเรียน</button>
+      <button type="button" class="nav-btn" id="btnPage2">2. ยืม-คืนของ</button>
+      <button type="button" class="theme-btn" id="themeToggle">Light Mode</button>
+    </div>
+  </div>
 
-  <form id="borrowForm">
-    <input type="text" id="itemName" placeholder="ชื่อสินค้า / อุปกรณ์" required />
-    <input type="text" id="customerName" placeholder="ชื่อผู้ยืม" required />
-    <input type="tel" id="phone" placeholder="เบอร์โทรศัพท์" required />
-    <input type="date" id="dueDate" required />
-    <button type="submit" class="primary">บันทึกรายการยืม</button>
-  </form>
+  <!-- หน้า 1 (หน้าแรก): แสดงอุปกรณ์ที่จะให้ยืม แบ่งตามคลาสเรียนของชั้นมัธยม -->
+  <section id="page1" class="page active">
+    <div class="summary">
+      เลือกคลาส/หมวดวิชาสำหรับชั้นมัธยม (ม.1–ม.6) แล้วกด "เลือกยืม" เพื่อส่งชื่ออุปกรณ์ไปหน้าบันทึกการยืม
+    </div>
 
-  <table>
-    <thead>
-      <tr>
-        <th>สินค้า</th>
-        <th>ผู้ยืม</th>
-        <th>เบอร์โทร</th>
-        <th>กำหนดคืน</th>
-        <th>สถานะ</th>
-        <th>จัดการ</th>
-      </tr>
-    </thead>
-    <tbody id="logBody"></tbody>
-  </table>
+    <div class="filter-bar" id="classFilterBar"></div>
+    <div id="equipmentContainer"></div>
+  </section>
+
+  <!-- หน้า 2: ยืม-คืนของ -->
+  <section id="page2" class="page">
+    <div class="summary" id="summaryText">กำลังโหลดข้อมูล...</div>
+
+    <form id="borrowForm">
+      <input type="text" id="itemName" placeholder="ชื่ออุปกรณ์ (หรือเลือกจากหน้า 1)" required />
+      <input type="text" id="customerName" placeholder="ชื่อผู้ยืม / ห้องเรียน (เช่น ม.4/2)" required />
+      <input type="tel" id="phone" placeholder="เบอร์โทรศัพท์" required />
+      <input type="date" id="dueDate" required />
+      <button type="submit" class="primary">บันทึกรายการยืม</button>
+    </form>
+
+    <table>
+      <thead>
+        <tr>
+          <th>อุปกรณ์</th>
+          <th>ผู้ยืม / ห้อง</th>
+          <th>เบอร์โทร</th>
+          <th>กำหนดคืน</th>
+          <th>สถานะ</th>
+          <th>จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="logBody"></tbody>
+    </table>
+  </section>
+
+  <script>
+    // --- จัดการ Dark Mode (เริ่มหน้าแรกเป็น Dark Mode) ---
+    const THEME_KEY = "shop_borrow_theme";
+    const themeToggle = document.getElementById("themeToggle");
+
+    function applyTheme(isDark) {
+      document.body.classList.toggle("dark", isDark);
+      themeToggle.textContent = isDark ? "Light Mode" : "Dark Mode";
+      localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+    }
+
+    const savedTheme = localStorage.getItem(THEME_KEY);
+    applyTheme(savedTheme ? savedTheme === "dark" : true);
+
+    themeToggle.addEventListener("click", () => {
+      applyTheme(!document.body.classList.contains("dark"));
+    });
+
+    // --- จัดการสลับหน้า 1 และหน้า 2 ---
+    const page1 = document.getElementById("page1");
+    const page2 = document.getElementById("page2");
+    const btnPage1 = document.getElementById("btnPage1");
+    const btnPage2 = document.getElementById("btnPage2");
+
+    function switchPage(pageNumber) {
+      const isP1 = pageNumber === 1;
+      page1.classList.toggle("active", isP1);
+      page2.classList.toggle("active", !isP1);
+      btnPage1.classList.toggle("active", isP1);
+      btnPage2.classList.toggle("active", !isP1);
+    }
+
+    btnPage1.addEventListener("click", () => switchPage(1));
+    btnPage2.addEventListener("click", () => switchPage(2));
+
+    // --- ข้อมูลอุปกรณ์การเรียนแบ่งตามคลาส/หมวดวิชาของชั้นมัธยม ---
+    const EQUIPMENT_BY_CLASS = [
+      {
+        className: "คลาสคณิตศาสตร์ & คำนวณ",
+        level: "ม.1–ม.6",
+        items: [
+          { name: "เครื่องคิดเลขวิทยาศาสตร์", total: 15, note: "เหมาะกับ ม.ปลาย / คำนวณ" },
+          { name: "ชุดเรขาคณิต (ไม้ฉาก/โปรแทรกเตอร์/วงเวียน)", total: 20, note: "เหมาะกับ ม.ต้น–ม.ปลาย" },
+          { name: "บอร์ดทดลองไมโครคอนโทรลเลอร์ + สายไฟ", total: 10, note: "คลาสวิทย์คำนวณ / โครงงาน" }
+        ]
+      },
+      {
+        className: "คลาสวิทยาศาสตร์ (แล็บฟิสิกส์/เคมี/ชีวะ)",
+        level: "ม.1–ม.6",
+        items: [
+          { name: "แว่นตานิรภัย (Safety Goggles)", total: 25, note: "บังคับใช้ในแล็บเคมี/ฟิสิกส์" },
+          { name: "เสื้อกาวน์ห้องปฏิบัติการ", total: 15, note: "ไซซ์ S / M / L" },
+          { name: "กล้องจุลทรรศน์แบบใช้แสง", total: 8, note: "คลาสชีววิทยา" },
+          { name: "มัลติมิเตอร์ดิจิทัล", total: 12, note: "คลาสฟิสิกส์ / วงจรไฟฟ้า" }
+        ]
+      },
+      {
+        className: "คลาสศิลปะ ดนตรี & กีฬา",
+        level: "ม.1–ม.6",
+        items: [
+          { name: "ชุดสีน้ำ + พู่กัน + จานสี", total: 18, note: "คลาสศิลปะ" },
+          { name: "กีตาร์โปร่ง / คีย์บอร์ดพกพา", total: 6, note: "คลาสดนตรี / กิจกรรม" },
+          { name: "ลูกบาสเกตบอล / ลูกวอลเลย์บอล / แบดมินตัน", total: 20, note: "คลาสพละ / กีฬา" }
+        ]
+      },
+      {
+        className: "คลาสภาษา & สังคมศึกษา",
+        level: "ม.1–ม.6",
+        items: [
+          { name: "พจนานุกรมอังกฤษ–ไทย / จีน–ไทย", total: 15, note: "คลาสภาษาต่างประเทศ" },
+          { name: "ลูกโลกจำลอง & แผนที่ภูมิศาสตร์", total: 6, note: "คลาสสังคมศึกษา" },
+          { name: "ไมโครโฟนไร้สายสำหรับนำเสนอหน้าชั้น", total: 4, note: "ใช้ร่วมกันทุกคลาส" }
+        ]
+      },
+      {
+        className: "อุปกรณ์ดิจิทัล & สื่อการสอนกลาง",
+        level: "ม.1–ม.6",
+        items: [
+          { name: "แท็บเล็ตสำหรับค้นคว้าข้อมูล", total: 12, note: "ยืมใช้ในคาบเรียน / ห้องสมุด" },
+          { name: "สายต่อ HDMI / ตัวแปลง USB-C to HDMI", total: 10, note: "ต่อจอโปรเจกเตอร์นำเสนองาน" },
+          { name: "พาวเวอร์แบงก์ความจุสูง", total: 8, note: "สำรองไฟระหว่างคาบ" }
+        ]
+      }
+    ];
+
+    let selectedClassFilter = "ALL";
+    let currentLogsCache = [];
+
+    const filterBar = document.getElementById("classFilterBar");
+    const equipContainer = document.getElementById("equipmentContainer");
+
+    function getBorrowedCountByItemName(itemName) {
+      return currentLogsCache.filter(
+        (row) => row.status === "borrowed" && row.item_name === itemName
+      ).length;
+    }
+
+    function renderFilterBar() {
+      const options = ["ALL", ...EQUIPMENT_BY_CLASS.map((c) => c.className)];
+      filterBar.innerHTML = "";
+
+      options.forEach((cls) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `class-chip ${selectedClassFilter === cls ? "active" : ""}`;
+        btn.textContent = cls === "ALL" ? "ทุกคลาสเรียน (ม.1–ม.6)" : cls;
+        btn.addEventListener("click", () => {
+          selectedClassFilter = cls;
+          renderFilterBar();
+          renderEquipment();
+        });
+        filterBar.appendChild(btn);
+      });
+    }
+
+    function renderEquipment() {
+      equipContainer.innerHTML = "";
+
+      const classesToShow =
+        selectedClassFilter === "ALL"
+          ? EQUIPMENT_BY_CLASS
+          : EQUIPMENT_BY_CLASS.filter((c) => c.className === selectedClassFilter);
+
+      classesToShow.forEach((group) => {
+        const section = document.createElement("div");
+        section.className = "class-section";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "class-title";
+        titleDiv.innerHTML = `
+          <h2>${group.className}</h2>
+          <span class="class-level-tag">ระดับชั้น ${group.level}</span>
+        `;
+        section.appendChild(titleDiv);
+
+        const grid = document.createElement("div");
+        grid.className = "equip-grid";
+
+        group.items.forEach((item) => {
+          const borrowedQty = getBorrowedCountByItemName(item.name);
+          const availableQty = Math.max(0, item.total - borrowedQty);
+
+          const card = document.createElement("div");
+          card.className = "equip-card";
+          card.innerHTML = `
+            <div>
+              <div class="equip-name">${item.name}</div>
+              <div class="equip-meta">${item.note}</div>
+            </div>
+            <div class="equip-footer">
+              <span class="stock-text">ว่าง ${availableQty} / ${item.total} ชิ้น</span>
+            </div>
+          `;
+
+          const pickBtn = document.createElement("button");
+          pickBtn.type = "button";
+          pickBtn.className = "borrow-pick-btn";
+          pickBtn.textContent = availableQty > 0 ? "เลือกยืม" : "ของหมดชั่วคราว";
+          pickBtn.disabled = availableQty <= 0;
+          pickBtn.addEventListener("click", () => {
+            document.getElementById("itemName").value = item.name;
+            switchPage(2);
+            document.getElementById("customerName").focus();
+          });
+
+          card.querySelector(".equip-footer").appendChild(pickBtn);
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        equipContainer.appendChild(section);
+      });
+    }
+
+    renderFilterBar();
+    renderEquipment();
+  </script>
 
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     // เปลี่ยนค่า 2 บรรทัดนี้เป็นของโปรเจกต์ Supabase คุณ
-    const SUPABASE_URL = "gmhsmbesbexkawmqsmez";
-    const SUPABASE_KEY = "ap-southeast-2";
+    const SUPABASE_URL = "ap-southeast-2";
+    const SUPABASE_KEY = "gmhsmbesbexkawmqsmez";
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const form = document.getElementById("borrowForm");
@@ -130,6 +489,7 @@
     }
 
     function render() {
+      currentLogsCache = logs;
       const activeCount = logs.filter((item) => item.status === "borrowed").length;
       summaryText.textContent = `กำลังยืมอยู่: ${activeCount} รายการ (ทั้งหมด ${logs.length} รายการ)`;
 
@@ -137,6 +497,7 @@
 
       if (logs.length === 0) {
         logBody.innerHTML = `<tr><td colspan="6">ยังไม่มีรายการยืม-คืน</td></tr>`;
+        renderEquipment();
         return;
       }
 
@@ -173,6 +534,8 @@
 
         logBody.appendChild(tr);
       });
+
+      renderEquipment();
     }
 
     async function fetchLogs() {
@@ -184,6 +547,7 @@
       if (error) {
         console.error("โหลดข้อมูลไม่สำเร็จ:", error.message);
         summaryText.textContent = `โหลดข้อมูลไม่สำเร็จ: ${error.message}`;
+        renderEquipment();
         return;
       }
 
