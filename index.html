@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบยืม-คืนของร้านค้า</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 0 16px;
+      background: #f5f7fa;
+      color: #222;
+    }
+    h1 { margin-bottom: 8px; }
+    .summary {
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      background: #e8f0fe;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      background: #fff;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+    input, button {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+    button.primary {
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    button.primary:hover { background: #1558b0; }
+    button.return-btn {
+      background: #0f9d58;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+    }
+    button.return-btn:hover { background: #0b7a43; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #eee;
+      text-align: left;
+    }
+    th { background: #fafafa; }
+    .badge-borrowed {
+      background: #fef3c7;
+      color: #92400e;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .badge-returned {
+      background: #dcfce7;
+      color: #166534;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>ระบบยืม-คืนของร้านค้า</h1>
+  <div class="summary" id="summaryText">กำลังโหลดข้อมูล...</div>
+
+  <form id="borrowForm">
+    <input type="text" id="itemName" placeholder="ชื่อสินค้า / อุปกรณ์" required />
+    <input type="text" id="customerName" placeholder="ชื่อผู้ยืม" required />
+    <input type="tel" id="phone" placeholder="เบอร์โทรศัพท์" required />
+    <input type="date" id="dueDate" required />
+    <button type="submit" class="primary">บันทึกรายการยืม</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>สินค้า</th>
+        <th>ผู้ยืม</th>
+        <th>เบอร์โทร</th>
+        <th>กำหนดคืน</th>
+        <th>สถานะ</th>
+        <th>จัดการ</th>
+      </tr>
+    </thead>
+    <tbody id="logBody"></tbody>
+  </table>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // เปลี่ยนค่า 2 บรรทัดนี้เป็นของโปรเจกต์ Supabase คุณ
+    const SUPABASE_URL = "gmhsmbesbexkawmqsmez";
+    const SUPABASE_KEY = "ap-southeast-2";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const form = document.getElementById("borrowForm");
+    const logBody = document.getElementById("logBody");
+    const summaryText = document.getElementById("summaryText");
+
+    let logs = [];
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text ?? "";
+      return div.innerHTML;
+    }
+
+    function render() {
+      const activeCount = logs.filter((item) => item.status === "borrowed").length;
+      summaryText.textContent = `กำลังยืมอยู่: ${activeCount} รายการ (ทั้งหมด ${logs.length} รายการ)`;
+
+      logBody.innerHTML = "";
+
+      if (logs.length === 0) {
+        logBody.innerHTML = `<tr><td colspan="6">ยังไม่มีรายการยืม-คืน</td></tr>`;
+        return;
+      }
+
+      logs.forEach((item) => {
+        const tr = document.createElement("tr");
+        const isBorrowed = item.status === "borrowed";
+
+        tr.innerHTML = `
+          <td>${escapeHtml(item.item_name)}</td>
+          <td>${escapeHtml(item.customer_name)}</td>
+          <td>${escapeHtml(item.phone)}</td>
+          <td>${escapeHtml(item.due_date)}</td>
+          <td>
+            <span class="${isBorrowed ? "badge-borrowed" : "badge-returned"}">
+              ${isBorrowed ? "กำลังยืม" : "คืนแล้ว"}
+            </span>
+          </td>
+          <td></td>
+        `;
+
+        const actionCell = tr.lastElementChild;
+        if (isBorrowed) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "return-btn";
+          btn.textContent = "รับคืน";
+          btn.addEventListener("click", () => markReturned(item.id));
+          actionCell.appendChild(btn);
+        } else {
+          actionCell.textContent = item.returned_at
+            ? `คืนแล้ว (${item.returned_at})`
+            : "เรียบร้อย";
+        }
+
+        logBody.appendChild(tr);
+      });
+    }
+
+    async function fetchLogs() {
+      const { data, error } = await supabase
+        .from("borrow_logs")
+        .select("*")
+        .order("id", { ascending: false });
+
+      if (error) {
+        console.error("โหลดข้อมูลไม่สำเร็จ:", error.message);
+        summaryText.textContent = `โหลดข้อมูลไม่สำเร็จ: ${error.message}`;
+        return;
+      }
+
+      logs = data || [];
+      render();
+    }
+
+    async function markReturned(id) {
+      const today = new Date().toISOString().slice(0, 10);
+      const { error } = await supabase
+        .from("borrow_logs")
+        .update({
+          status: "returned",
+          returned_at: today
+        })
+        .eq("id", id);
+
+      if (error) {
+        alert("อัปเดตสถานะไม่สำเร็จ: " + error.message);
+        return;
+      }
+
+      await fetchLogs();
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const submitBtn = form.querySelector("button[type='submit']");
+      submitBtn.disabled = true;
+
+      const payload = {
+        item_name: document.getElementById("itemName").value.trim(),
+        customer_name: document.getElementById("customerName").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        due_date: document.getElementById("dueDate").value,
+        status: "borrowed"
+      };
+
+      const { error } = await supabase.from("borrow_logs").insert([payload]);
+
+      submitBtn.disabled = false;
+
+      if (error) {
+        alert("บันทึกไม่สำเร็จ: " + error.message);
+        return;
+      }
+
+      form.reset();
+      await fetchLogs();
+    });
+
+    fetchLogs();
+  </script>
+</body>
+</html>
